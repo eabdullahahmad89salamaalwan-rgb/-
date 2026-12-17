@@ -6,19 +6,40 @@ import { GoogleGenAI } from '@google/genai';
 import {
   DEFAULT_APP_CUSTOMIZATION,
   sanitizeCustomizationConfig,
-} from './src/utils/appCustomization.ts';
+} from './src/utils/appCustomization.js';
 import type {
   AppCustomizationConfig,
   CustomizationRevision,
 } from './src/types/customization.ts';
 
+if (!process.env.VERCEL) {
+  for (const envFile of ['.env.development.local', '.env.local', '.env']) {
+    const envPath = path.resolve(process.cwd(), envFile);
+    if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
+  }
+}
+
 const PORT = Number(process.env.PORT || 3000);
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+// Vercel Functions have a read-only filesystem except for /tmp.
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', '.data')
+  : path.resolve(process.cwd(), '.data');
 const AUTH_FILE = path.join(DATA_DIR, 'owner-auth.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'app-config.json');
 
-const SESSION_SECRET =
-  process.env.OWNER_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+// Serverless instances don't share memory, so the signing secret must be stable
+// across them: derive it from OWNER_PASSCODE when no explicit secret is set.
+function resolveSessionSecret(): string {
+  const explicit = process.env.OWNER_SESSION_SECRET?.trim();
+  if (explicit) return explicit;
+  const envPass = process.env.OWNER_PASSCODE?.trim();
+  if (envPass) {
+    return crypto.createHmac('sha256', 'owner-session-v1').update(envPass).digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 
 interface StoredOwnerAuth {
@@ -184,7 +205,7 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
-async function startServer() {
+export function createApiApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
@@ -522,6 +543,12 @@ async function startServer() {
     res.json(nextState);
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -546,4 +573,6 @@ async function startServer() {
   });
 }
 
-void startServer();
+if (!process.env.VERCEL) {
+  void startServer();
+}
