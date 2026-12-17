@@ -1,0 +1,6 @@
+{
+  "name": "رفيق الصلاة",
+  "description": "تطبيق مستقل لمتابعة الصلوات الخمس وتنبيهات ما بعد الأذان بـ 45 دقيقة مع مشاركة الأسرة والجرد الأسبوعي والشهري والسنوي.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

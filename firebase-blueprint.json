@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII preferences and location settings for a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "family"]
+        },
+        "familyId": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "cityName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "calcMethod": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "locationLocked": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "mode", "familyId", "cityName", "lat", "lng", "calcMethod", "locationLocked", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for user email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "FamilyGroup": {
+      "title": "FamilyGroup",
+      "description": "Family accountability group keyed by its invite code.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "ownerId", "ownerName", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Membership record granting access to family prayer logs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "familyId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "familyId", "displayName", "role", "joinedAt", "updatedAt"]
+    },
+    "PersonalPrayerLog": {
+      "title": "PersonalPrayerLog",
+      "description": "Individual prayer log entry stored under user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "prayerKey": {
+          "type": "string",
+          "enum": ["fajr", "dhuhr", "asr", "maghrib", "isha"]
+        },
+        "optionId": {
+          "type": "string",
+          "enum": [
+            "fajr_mosque",
+            "fajr_home_jamaah",
+            "fajr_before_sunrise_solo",
+            "fajr_after_sunrise",
+            "mosque_first",
+            "mosque_second",
+            "home_jamaah",
+            "home_solo",
+            "after_exit"
+          ]
+        },
+        "optionLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "exitTimeLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "respondedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "dateKey", "prayerKey", "optionId", "optionLabel", "exitTimeLabel", "respondedAtMs", "createdAt", "updatedAt"]
+    },
+    "FamilyPrayerLog": {
+      "title": "FamilyPrayerLog",
+      "description": "Shared prayer log entry visible to verified members of the family group.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "familyId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "prayerKey": {
+          "type": "string",
+          "enum": ["fajr", "dhuhr", "asr", "maghrib", "isha"]
+        },
+        "optionId": {
+          "type": "string",
+          "enum": [
+            "fajr_mosque",
+            "fajr_home_jamaah",
+            "fajr_before_sunrise_solo",
+            "fajr_after_sunrise",
+            "mosque_first",
+            "mosque_second",
+            "home_jamaah",
+            "home_solo",
+            "after_exit"
+          ]
+        },
+        "optionLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "exitTimeLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "respondedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "familyId", "memberName", "dateKey", "prayerKey", "optionId", "optionLabel", "exitTimeLabel", "respondedAtMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User preferences, mode (solo/family), and one-time location."
+    },
+    "/users/{uid}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII (email)."
+    },
+    "/users/{uid}/prayerLogs/{logId}": {
+      "schema": { "$ref": "#/entities/PersonalPrayerLog" },
+      "description": "User personal prayer records."
+    },
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/FamilyGroup" },
+      "description": "Family group metadata keyed by invite code."
+    },
+    "/families/{familyId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Family group membership records."
+    },
+    "/families/{familyId}/prayerLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FamilyPrayerLog" },
+      "description": "Shared prayer logs for family members."
+    }
+  }
+}
